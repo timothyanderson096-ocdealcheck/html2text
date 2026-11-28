@@ -90,10 +90,7 @@ class HTML2Text(html.parser.HTMLParser):
         self.close_quote = config.CLOSE_QUOTE  # covered in cli
         self.include_sup_sub = config.INCLUDE_SUP_SUB  # covered in cli
 
-        if out is None:
-            self.out = self.outtextf
-        else:
-            self.out = out
+        self._write_output = self.outtextf if out is None else out
 
         # empty list to store output characters before they are "joined"
         self.outtextlist: List[str] = []
@@ -157,6 +154,9 @@ class HTML2Text(html.parser.HTMLParser):
 
     def outtextf(self, s: str) -> None:
         self.outtextlist.append(s)
+
+    def out(self, s: str) -> None:
+        self._write_output(s)
         if s:
             self.lastWasNL = s[-1] == "\n"
             self.lastWasSpace = s[-1] == " "
