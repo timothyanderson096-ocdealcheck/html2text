@@ -43,6 +43,8 @@ The AUTHORS/Contributors are (and/or have been):
 
 * Aschenbath <gh: Aschenbath>
 
+* Timothy Anderson <gh: timothyanderson096-ocdealcheck>
+
 Maintainer:
 
 * Alireza Savand <alireza.savand@gmail.com>

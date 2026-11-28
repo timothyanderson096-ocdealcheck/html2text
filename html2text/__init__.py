@@ -149,15 +149,21 @@ class HTML2Text(html.parser.HTMLParser):
 
     def handle(self, data: str) -> str:
         self.start = True
+        inline_links_before_wrap = None
         try:
             self.feed(data)
             self.feed("")
-            markdown = self.optwrap(self.finish())
+            markdown = self.finish()
+            inline_links_before_wrap = self.inline_links
+            markdown = self.optwrap(markdown)
             if self.pad_tables:
                 return pad_tables_in_text(markdown)
             else:
                 return markdown
         except Exception:
+            # optwrap can change the link configuration before output succeeds.
+            if inline_links_before_wrap is not None:
+                self.inline_links = inline_links_before_wrap
             # HTMLParser retains rawdata when parsing or a callback raises.
             # Reusing it must neither replay that HTML nor inherit its open
             # links, lists, emphasis, quiet mode or buffered output.
