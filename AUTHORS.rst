@@ -42,6 +42,8 @@ The AUTHORS/Contributors are (and/or have been):
 * Alex Vandiver <gh: alexmv>
 * Aschenbath <gh: Aschenbath>
 
+* Timothy Anderson <gh: timothyanderson096-ocdealcheck>
+
 Maintainer:
 
 * Alireza Savand <alireza.savand@gmail.com>

@@ -900,7 +900,7 @@ class HTML2Text(html.parser.HTMLParser):
         if self._after_image_alt and data and not self.quiet:
             if (
                 not data[0].isspace()
-                and data[0] not in ".,;:!?)]}"
+                and data[0] not in ".,;:!?)]}'’"
                 and not data.startswith("&nbsp_place_holder;")
             ):
                 self.space = True

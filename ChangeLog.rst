@@ -1,6 +1,8 @@
 Unreleased
 ==========
 
+* Keep possessive apostrophes attached to converted image alternative text.
+
 * Fix #360: Separate image alternative text from following words with
   ``images_to_alt``, including adjacent images and inline formatting.
 
