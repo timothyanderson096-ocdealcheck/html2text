@@ -41,6 +41,8 @@ The AUTHORS/Contributors are (and/or have been):
 * Gregory Anders <gh: gpanders>
 * Alex Vandiver <gh: alexmv>
 
+* Timothy Anderson <gh: timothyanderson096-ocdealcheck>
+
 Maintainer:
 
 * Alireza Savand <alireza.savand@gmail.com>

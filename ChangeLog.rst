@@ -1,3 +1,8 @@
+Unreleased
+==========
+
+* Preserve nonbreaking spaces in picture source URLs.
+
 2025.4.15
 =========
 ----

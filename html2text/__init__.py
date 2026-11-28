@@ -558,7 +558,8 @@ class HTML2Text(html.parser.HTMLParser):
                 # Commas inside a URL (including data URLs) are significant.
                 srcset = (attrs.get("srcset") or "").lstrip(" \t\n\r\f,")
                 if srcset:
-                    self.picture_sources[-1] = srcset.split()[0].rstrip(",") or None
+                    first_url = re.split(r"[ \t\n\r\f]", srcset, maxsplit=1)[0]
+                    self.picture_sources[-1] = first_url.rstrip(",") or None
 
         if tag == "img" and start and not self.ignore_images:
             if not attrs.get("src") and self.picture_sources:
