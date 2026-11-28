@@ -1,3 +1,8 @@
+Unreleased
+==========
+
+* Keep indentation and adjacent links intact when restoring whitespace inside emphasis.
+
 2025.4.15
 =========
 ----

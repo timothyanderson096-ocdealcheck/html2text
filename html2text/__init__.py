@@ -515,6 +515,7 @@ class HTML2Text(html.parser.HTMLParser):
                 ):
                     if self.preceding_stressed and self.stressed_space:
                         self.o(" ")
+                        self.stressed_space = False
                     self.astack.append(attrs)
                     self.maybe_automatic_link = attrs["href"]
                     self.empty_link = True
@@ -879,8 +880,9 @@ class HTML2Text(html.parser.HTMLParser):
             return
 
         if self.stressed:
-            self.stressed_space = data[-1].isspace()
+            trailing_space = data[-1].isspace()
             data = data.strip()
+            self.stressed_space = bool(data) and trailing_space
             self.stressed = False
             self.preceding_stressed = True
         elif self.preceding_stressed:
