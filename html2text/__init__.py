@@ -563,19 +563,24 @@ class HTML2Text(html.parser.HTMLParser):
                     if "height" in attrs and attrs["height"] is not None:
                         self.o("height='" + attrs["height"] + "' ")
                     if alt:
+                        if self.in_table_cell:
+                            alt = html.escape(alt).replace("|", "&#124;")
                         self.o("alt='" + alt + "' ")
                     self.o("/>")
                     return
+
+                alt = escape_md(alt)
+                label = alt.replace("|", r"\|") if self.in_table_cell else alt
 
                 # If we have a link to create, output the start
                 if self.maybe_automatic_link is not None:
                     href = self.maybe_automatic_link
                     if (
                         self.images_to_alt
-                        and escape_md(alt) == href
+                        and alt == href
                         and self.absolute_url_matcher.match(href)
                     ):
-                        self.o("<" + escape_md(alt) + ">")
+                        self.o("<" + label + ">")
                         self.empty_link = False
                         return
                     else:
@@ -586,9 +591,9 @@ class HTML2Text(html.parser.HTMLParser):
                 # If we have images_to_alt, we discard the image itself,
                 # considering only the alt text.
                 if self.images_to_alt:
-                    self.o(escape_md(alt))
+                    self.o(label)
                 else:
-                    self.o("![" + escape_md(alt) + "]")
+                    self.o("![" + label + "]")
                     if self.inline_links:
                         href = attrs.get("href") or ""
                         self.o(
@@ -704,7 +709,8 @@ class HTML2Text(html.parser.HTMLParser):
                     self.in_table_cell = start
                 if tag in ["td", "th"] and start:
                     if self.split_next_td:
-                        self.o("| ")
+                        # Keep a trailing backslash separate from the padding delimiter.
+                        self.o(" | " if self.pad_tables else "| ")
                     self.split_next_td = True
 
                 if tag == "tr" and start:

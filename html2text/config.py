@@ -70,6 +70,7 @@ RE_LINK = re.compile(r"(\[.*?\] ?\(.*?\))|(\[.*?\]:.*?)")
 
 # to find table separators
 RE_TABLE = re.compile(r" \| ")
+RE_TABLE_SEPARATOR = re.compile(r"(?<!\\)\|")
 
 RE_MD_DOT_MATCHER = re.compile(
     r"""

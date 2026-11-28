@@ -305,3 +305,77 @@ def test_table_cell_pipe_with_multiple_backslashes() -> None:
     )
 
     assert "a " + "\\" * 5 + "| b" in result
+
+
+@pytest.mark.parametrize("pad_tables", [False, True])
+@pytest.mark.parametrize(
+    ("cell", "markdown"),
+    [
+        ("a|b", r"a\|b"),
+        (r"a\|b", r"a\\\|b"),
+        ('<img src="x" alt="a|b">', r"![a\|b](x)"),
+        (r'<img src="x" alt="a\|b">', r"![a\\\|b](x)"),
+    ],
+)
+def test_table_pipe_keeps_adjacent_cell(cell, markdown, pad_tables):
+    h = html2text.HTML2Text()
+    h.pad_tables = pad_tables
+    result = h.handle(
+        "<table><tr><th>H</th><th>K</th></tr>"
+        f"<tr><td>{cell}</td><td>next</td></tr></table>"
+    )
+    expected = f"| {markdown} | next |" if pad_tables else f"{markdown}| next"
+    assert result.rstrip().splitlines()[-1] == expected
+
+
+def test_pad_table_with_trailing_backslash_in_cell():
+    h = html2text.HTML2Text()
+    h.pad_tables = True
+    result = h.handle(
+        r"<table><tr><th>H</th><th>K</th></tr>"
+        r"<tr><td>end\</td><td>next</td></tr></table>"
+    )
+    assert result.rstrip().splitlines()[-1] == r"| end\ | next |"
+
+
+def test_image_alt_pipe_outside_table():
+    result = html2text.html2text('<img src="x" alt="a|b">')
+    assert result.strip() == "![a|b](x)"
+
+
+@pytest.mark.parametrize("pad_tables", [False, True])
+@pytest.mark.parametrize(
+    ("option", "cell", "markdown", "outside"),
+    [
+        (
+            "images_as_html",
+            '<img src="x" alt="a|b">',
+            "<img src='x' alt='a&#124;b' />",
+            "<img src='x' alt='a|b' />",
+        ),
+        (
+            "images_with_size",
+            '<img src="x" width="5" alt="a|b">',
+            "<img src='x' width='5' alt='a&#124;b' />",
+            "<img src='x' width='5' alt='a|b' />",
+        ),
+        (
+            "images_to_alt",
+            '<a href="https://example.org/a|b">'
+            '<img src="x" alt="https://example.org/a|b"></a>',
+            r"<https://example.org/a\|b>",
+            "<https://example.org/a|b>",
+        ),
+    ],
+)
+def test_image_alt_pipe_in_alternate_modes(option, cell, markdown, outside, pad_tables):
+    h = html2text.HTML2Text()
+    h.pad_tables = pad_tables
+    setattr(h, option, True)
+    result = h.handle(
+        "<table><tr><th>H</th><th>K</th></tr>"
+        f"<tr><td>{cell}</td><td>next</td></tr></table>"
+    )
+    expected = f"| {markdown} | next |" if pad_tables else f"{markdown}| next"
+    assert result.rstrip().splitlines()[-1] == expected
+    assert h.handle(cell).strip() == outside

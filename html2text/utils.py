@@ -256,11 +256,14 @@ def reformat_table(lines: List[str], right_margin: int) -> List[str]:
     Given the lines of a table
     padds the cells and returns the new lines
     """
+    def split_cells(line: str) -> List[str]:
+        return [col.rstrip() for col in config.RE_TABLE_SEPARATOR.split(line)]
+
     # find the maximum width of the columns
-    max_width = [len(x.rstrip()) + right_margin for x in lines[0].split("|")]
+    max_width = [len(x) + right_margin for x in split_cells(lines[0])]
     max_cols = len(max_width)
     for line in lines:
-        cols = [x.rstrip() for x in line.split("|")]
+        cols = split_cells(line)
         num_cols = len(cols)
 
         # don't drop any data if colspan attributes result in unequal lengths
@@ -277,7 +280,7 @@ def reformat_table(lines: List[str], right_margin: int) -> List[str]:
     # reformat
     new_lines = []
     for line in lines:
-        cols = [x.rstrip() for x in line.split("|")]
+        cols = split_cells(line)
         if set(line.strip()) == set("-|"):
             filler = "-"
             new_cols = [
