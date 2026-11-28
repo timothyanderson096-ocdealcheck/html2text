@@ -57,6 +57,7 @@ class HTML2Text(html.parser.HTMLParser):
         self._table_out: Optional[Callable[[str], None]] = None
         self._table_row: List[str] = []
         self._table_row_header = False
+        self._table_first_cell_empty = False
         self._in_table_head = False
         self.unicode_snob = config.UNICODE_SNOB  # covered in cli
         self.escape_snob = config.ESCAPE_SNOB  # covered in cli
@@ -724,6 +725,10 @@ class HTML2Text(html.parser.HTMLParser):
                     if tag == "th":
                         self._table_row_header = True
                     if self.split_next_td:
+                        if self._table_out is not None and self.td_count == 1:
+                            self._table_first_cell_empty = not any(
+                                part.strip() for part in self._table_row
+                            )
                         self.o("| ")
                     self.split_next_td = True
 
@@ -766,6 +771,7 @@ class HTML2Text(html.parser.HTMLParser):
         self._table_out = self.out
         self._table_row = []
         self._table_row_header = self._in_table_head
+        self._table_first_cell_empty = False
         self.out = self._buffer_table_row
 
     def _buffer_table_row(self, data: str) -> None:
@@ -781,6 +787,7 @@ class HTML2Text(html.parser.HTMLParser):
                 self._table_row = []
                 self.split_next_td = False
                 return
+            wrap_empty_cell = False
             if self.td_count and not self._table_row_header:
                 prefix = ">" * self.blockquote + (" " if self.blockquote else "")
                 header = "| " + " | ".join([""] * self.td_count) + " |"
@@ -789,9 +796,19 @@ class HTML2Text(html.parser.HTMLParser):
                     # The padding pass adds outer pipes itself.
                     header = "|".join([""] * self.td_count)
                     divider = "|".join(["---"] * self.td_count)
+                else:
+                    # Outer pipes keep a leading empty cell in its own column.
+                    wrap_empty_cell = self._table_first_cell_empty or (
+                        self.td_count == 1
+                        and not any(part.strip() for part in self._table_row)
+                    )
                 self.out(header + "  \n" + prefix + divider + "  \n" + prefix)
+            if wrap_empty_cell:
+                self.out("| ")
             for data in self._table_row:
                 self.out(data)
+            if wrap_empty_cell:
+                self.out("|")
             self._table_row = []
             if self.td_count:
                 if self._table_row_header:

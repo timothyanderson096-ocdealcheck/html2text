@@ -1,6 +1,8 @@
 Unreleased
 ==========
 
+* Preserve empty leading data cells when emitting headerless Markdown tables.
+
 * Fix #387: Give tables without a header row an empty Markdown header,
   preserving their first row as data, including streamed and padded output.
 
